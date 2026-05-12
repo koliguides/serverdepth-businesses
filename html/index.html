@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Business Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <!-- ─── Root wrapper — hidden until JS shows it ─── -->
+    <div id="app" class="app hidden">
+
+        <!-- ════════════════════════════════════════════════════════════════
+             DASHBOARD SCREEN
+        ════════════════════════════════════════════════════════════════ -->
+        <div id="screen-dashboard" class="screen active">
+            <div class="panel">
+
+                <!-- Header -->
+                <div class="panel-header">
+                    <div class="header-left">
+                        <span class="header-icon"><i class="fas fa-briefcase"></i></span>
+                        <div>
+                            <div class="header-title" id="biz-name">Business Manager</div>
+                            <div class="header-sub" id="biz-type-label">Overview</div>
+                        </div>
+                    </div>
+                    <div class="header-right">
+                        <button class="btn-icon" id="btn-marketplace" title="Browse Businesses">
+                            <i class="fas fa-store"></i>
+                        </button>
+                        <button class="btn-icon" id="btn-close" title="Close">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Business selector tabs (if multiple owned) -->
+                <div id="biz-tabs" class="biz-tabs hidden"></div>
+
+                <!-- Stats row -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-label">Register Balance</div>
+                        <div class="stat-value" id="stat-balance">$0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Today's Gross</div>
+                        <div class="stat-value green" id="stat-today-gross">$0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Today's Net</div>
+                        <div class="stat-value" id="stat-today-net">$0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Upgrade Tier</div>
+                        <div class="stat-value gold" id="stat-tier">Basic</div>
+                    </div>
+                </div>
+
+                <!-- 7-day sparkline -->
+                <div class="chart-section">
+                    <div class="section-label">7-Day Income</div>
+                    <div class="chart-wrap">
+                        <canvas id="chart-7day" height="60"></canvas>
+                    </div>
+                </div>
+
+                <!-- Main body: NPC roster + actions sidebar -->
+                <div class="body-row">
+
+                    <!-- NPC Roster -->
+                    <div class="roster-section">
+                        <div class="section-header">
+                            <span class="section-label">Staff Roster</span>
+                            <button class="btn-small gold" id="btn-hire-npc">
+                                <i class="fas fa-user-plus"></i> Hire
+                            </button>
+                        </div>
+                        <div id="npc-roster" class="npc-list">
+                            <div class="empty-state">No staff hired yet.</div>
+                        </div>
+                    </div>
+
+                    <!-- Actions sidebar -->
+                    <div class="actions-section">
+                        <div class="section-label">Actions</div>
+
+                        <div class="action-group">
+                            <div class="action-label">Register Cash</div>
+                            <div class="action-row">
+                                <input type="number" id="input-amount" class="input-small" placeholder="Amount" min="1" />
+                                <button class="btn-small" id="btn-withdraw">Withdraw</button>
+                                <button class="btn-small outline" id="btn-deposit">Deposit</button>
+                            </div>
+                        </div>
+
+                        <div class="action-group">
+                            <div class="action-label">Upgrade Business</div>
+                            <div id="upgrade-info" class="upgrade-info"></div>
+                            <button class="btn-medium gold" id="btn-upgrade">Upgrade Tier</button>
+                        </div>
+
+                        <div class="action-group">
+                            <div class="action-label">Marketplace</div>
+                            <div id="forsale-info" class="forsale-info"></div>
+                            <div class="action-row">
+                                <input type="number" id="input-sale-price" class="input-small" placeholder="Asking price" min="1" />
+                                <button class="btn-small outline" id="btn-list-sale">List</button>
+                                <button class="btn-small danger" id="btn-delist">Delist</button>
+                            </div>
+                        </div>
+
+                        <!-- Time range selector for stats -->
+                        <div class="action-group">
+                            <div class="action-label">Stats Period</div>
+                            <div class="toggle-group">
+                                <button class="toggle-btn active" data-range="today">Today</button>
+                                <button class="toggle-btn" data-range="7d">7 Days</button>
+                                <button class="toggle-btn" data-range="30d">30 Days</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Recent transactions -->
+                <div class="transactions-section">
+                    <div class="section-label">Recent Transactions</div>
+                    <div id="txn-list" class="txn-list">
+                        <div class="empty-state">No transactions yet.</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════════════════
+             MARKETPLACE SCREEN
+        ════════════════════════════════════════════════════════════════ -->
+        <div id="screen-marketplace" class="screen">
+            <div class="panel">
+
+                <div class="panel-header">
+                    <div class="header-left">
+                        <span class="header-icon"><i class="fas fa-store-alt"></i></span>
+                        <div>
+                            <div class="header-title">Business Marketplace</div>
+                            <div class="header-sub">Available properties for purchase</div>
+                        </div>
+                    </div>
+                    <div class="header-right">
+                        <button class="btn-icon" id="btn-marketplace-back" title="Back to Dashboard">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <button class="btn-icon" id="btn-marketplace-close" title="Close">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter bar -->
+                <div class="filter-bar">
+                    <input type="text" id="marketplace-search" class="search-input" placeholder="Search by name or type…" />
+                    <select id="marketplace-filter-type" class="select-small">
+                        <option value="">All types</option>
+                    </select>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="marketplace-filter-available" checked />
+                        Available only
+                    </label>
+                </div>
+
+                <div id="marketplace-grid" class="marketplace-grid">
+                    <div class="empty-state">Loading businesses…</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════════════════
+             HIRE NPC MODAL
+        ════════════════════════════════════════════════════════════════ -->
+        <div id="modal-hire" class="modal hidden">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <span>Hire Staff Member</span>
+                    <button class="btn-icon" id="btn-hire-close"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select id="hire-role" class="input-full"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Staff Name</label>
+                        <input type="text" id="hire-name" class="input-full" placeholder="e.g. Mike" maxlength="50" />
+                    </div>
+                    <div class="form-group">
+                        <label>Wage per Interval</label>
+                        <input type="number" id="hire-wage" class="input-full" min="1" max="9999" placeholder="100" />
+                        <span class="hint" id="hire-wage-hint"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-medium" id="btn-hire-confirm">Hire</button>
+                    <button class="btn-medium outline" id="btn-hire-cancel">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════════════════
+             TOAST NOTIFICATIONS
+        ════════════════════════════════════════════════════════════════ -->
+        <div id="toast-container"></div>
+
+    </div><!-- /#app -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    <script src="app.js"></script>
+</body>
+</html>
